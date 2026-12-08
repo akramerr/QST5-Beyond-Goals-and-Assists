@@ -2,8 +2,7 @@
 
 **QST843 Big Data Analytics for Business · Boston University Questrom · Fall 2026 · Team 5**
 
-**[Live dashboard →](https://beyond-goals-and-assists.vercel.app)** · **[Final notebook →](QST5-Beyond-Goals-and-Assists-Exploring-Soccer-Player-Contributions.ipynb)**
-
+**[Live dashboard →](https://beyond-goals-and-assists.vercel.app)** · **[Slides →](QST5-Beyond-Goals-and-Assists-Slides.pdf)** · **[Final notebook →](QST5-Beyond-Goals-and-Assists-Exploring-Soccer-Player-Contributions.ipynb)**
 ---
 
 ## The idea
