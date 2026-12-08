@@ -185,6 +185,18 @@
             </div>
           </article>
 
+          <article class="panel eda wide" aria-labelledby="e-score-t">
+            <div class="card-head"><h3 id="e-score-t">Does the scoreline change the attack?</h3><p>Score at the start of the attack, from the attacking team's point of view. Click a bar.</p></div>
+            <div class="seg" role="group" aria-label="Measure" id="e-score-toggle">
+              <button type="button" aria-pressed="true" data-m="rate">How often they shoot</button>
+              <button type="button" aria-pressed="false" data-m="xg">How good the chances are</button>
+            </div>
+            <div class="eda-body">
+              <div class="vbars small" id="e-score" role="group" aria-label="Score at the start of the attack"></div>
+              <div class="readout-big" id="e-score-read" aria-live="polite"></div>
+            </div>
+          </article>
+
           <article class="panel eda" aria-labelledby="e-press-t">
             <div class="card-head"><h3 id="e-press-t">Playing under pressure</h3><p>Drag: share of the team's actions made under pressure.</p></div>
             <p class="dial" id="e-press-num" aria-live="polite"></p>

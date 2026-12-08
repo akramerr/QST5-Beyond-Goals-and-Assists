@@ -10,6 +10,12 @@ window.PROJECT = {
     { label: "Regular play", rate: 10.41, n: 290150 },
     { label: "Throw-in", rate: 8.89, n: 183172 },
   ],
+  // Q2: score at the start of the possession (attacking team's view)
+  gameState: [
+    { label: "Trailing", rate: 11.72, xg: 0.0122, share: 27.7, n: 206867 },
+    { label: "Drawing", rate: 11.69, xg: 0.0126, share: 46.1, n: 344511 },
+    { label: "Leading", rate: 12.84, xg: 0.0173, share: 26.2, n: 195748 },
+  ],
   // Q4: share of the attacking team's actions under pressure
   pressure: [
     { label: "0–20%", rate: 12.38, n: 366585 }, { label: "20–40%", rate: 13.91, n: 227919 }, { label: "40–60%", rate: 10.05, n: 96602 },
@@ -36,7 +42,6 @@ window.PROJECT = {
   // Q11: test matches (150,339 possessions)
   models: [
     { name: "Gradient-boosted trees", short: "GBT", auc: 0.9213, prauc: 0.6804, brier: 0.0612 },
-    { name: "Random forest", short: "RF", auc: 0.9015, prauc: 0.6191, brier: 0.0754 },
     { name: "Logistic regression", short: "LR", auc: 0.8702, prauc: 0.4804, brier: 0.0766 },
   ],
   baseline: { prauc: 0.1143, brier: 0.1012 },

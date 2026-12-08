@@ -6,7 +6,7 @@
   const fmt = (v, d = 0) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SVGNS = "http://www.w3.org/2000/svg";
-  const REPO_URL = ""; // set to the GitHub repository URL to show the button
+  const REPO_URL = "https://github.com/Athilaaa/Beyond_Goals-Assists"; // set to the GitHub repository URL to show the button
 
   // ------------------------------------------------------------------ loader + hero drawing
   const loader = $("loader");
@@ -168,6 +168,31 @@
   $("e-start").addEventListener("mouseover", (e) => { const b = e.target.closest("button[data-i]"); if (b && +b.dataset.i !== startSel) { startSel = +b.dataset.i; renderStarts(); } });
   renderStarts();
 
+  // Q2: game state
+  let scoreSel = 0, scoreM = "rate";
+  function renderScore() {
+    const G = P.gameState, max = Math.max(...G.map((g) => g[scoreM]));
+    const val = (g) => scoreM === "rate" ? `${fmt(g.rate, 1)}%` : fmt(g.xg, 4);
+    $("e-score").innerHTML = G.map((g, i) => `
+      <button type="button" class="vbar${i === scoreSel ? " on" : ""}" data-i="${i}" aria-pressed="${i === scoreSel}">
+        <span class="vbar-val">${val(g)}</span>
+        <span class="vbar-col"><span style="height:${(g[scoreM] / max) * 100}%"></span></span>
+        <span class="vbar-lab">${g.label}</span>
+      </button>`).join("");
+    const g = G[scoreSel], draw = G.find((x) => x.label === "Drawing");
+    const when = { Trailing: "behind", Drawing: "level", Leading: "ahead" }[g.label];
+    $("e-score-read").innerHTML = scoreM === "rate"
+      ? `<b>${fmt(g.rate, 1)}%</b><span>of attacks that started with the team ${when} ended in a shot (${fmt(g.share, 0)}% of all attacks). ${g.label === "Trailing" ? "Teams that are behind do not shoot more often." : g.label === "Leading" ? "Teams that are ahead shoot slightly more often." : ""}</span>`
+      : `<b>${fmt(g.xg, 4)}</b><span>xG per attack with the team ${when}${g.label === "Drawing" ? "." : `, ${fmt(Math.abs((g.xg / draw.xg) - 1) * 100, 0)}% ${g.xg >= draw.xg ? "more" : "less"} than when level.`} ${g.label === "Leading" ? "The stronger side is usually the one ahead." : ""}</span>`;
+  }
+  $("e-score").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { scoreSel = +b.dataset.i; renderScore(); } });
+  document.querySelectorAll("#e-score-toggle button").forEach((b) => b.addEventListener("click", () => {
+    scoreM = b.dataset.m;
+    document.querySelectorAll("#e-score-toggle button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    renderScore();
+  }));
+  renderScore();
+
   // Q4: pressure slider
   const maxP = Math.max(...P.pressure.map((p) => p.rate));
   $("e-press-ticks").innerHTML = P.pressure.map((p) => `<span>${p.label}</span>`).join("");
@@ -280,6 +305,9 @@
       if (ok) {
         const lab = svgEl("text", { class: "cell-label" + (t < 0.55 ? " light" : ""), x: c.zx * 10 + 5, y: c.zy * 10 + 5 }, g);
         lab.textContent = Math.round(rate * 100) + "%";
+      } else {
+        const lab = svgEl("text", { class: "cell-label light", x: c.zx * 10 + 5, y: c.zy * 10 + 5, opacity: 0.6 }, g);
+        lab.textContent = "–";
       }
     });
     const Lp = svgEl("g", { class: "lines" }, svg);
@@ -313,7 +341,7 @@
   }).catch(() => { $("heat-readout").innerHTML = "<b>–</b><span>The pitch data is not loaded yet.</span>"; });
 
   // ================================================================== 3. MODEL: full-time stats
-  const gbt = P.models[0], lr = P.models[2];
+  const gbt = P.models[0], lr = P.models[1];
   const STATS = [
     { lab: "Picks the dangerous attack", sub: "AUC, out of 100", g: Math.round(gbt.auc * 100), l: Math.round(lr.auc * 100), hi: true },
     { lab: "Finds the rare shots", sub: "PR-AUC, out of 100 (guessing: 11)", g: Math.round(gbt.prauc * 100), l: Math.round(lr.prauc * 100), hi: true },
