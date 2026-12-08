@@ -44,9 +44,9 @@
     <nav aria-label="Sections">
       <ul class="nav-links">
         <li><a href="#chance">The idea</a></li>
+        <li><a href="#squad">Hidden gems</a></li>
         <li><a href="#desk">Findings</a></li>
         <li><a href="#model">The model</a></li>
-        <li><a href="#squad">Hidden gems</a></li>
       </ul>
     </nav>
     <a class="btn btn-solid topbar-cta" href="#squad">Meet the hidden gems</a>
@@ -99,7 +99,8 @@
       <div class="wrap">
         <header class="section-head">
           <p class="tag">The idea</p>
-          <h2 id="chance-title">Four players built this goal. The scoresheet remembers two.</h2>
+          <h2 id="chance-title">Every goal has more authors than the scoresheet records</h2>
+          <p class="lede">Watch the attack unfold: a centre-back wins the ball, a midfielder carries it, a playmaker creates the chance and a striker finishes it. Switch views to compare who gets credit.</p>
         </header>
         <div class="chance-stage">
           <div class="panel chance-pitch-wrap">
@@ -119,6 +120,27 @@
       </div>
     </section>
 
+    <!-- ============================================================ HIDDEN GEMS: player cards -->
+    <section class="section squad" id="squad" aria-labelledby="squad-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="tag">Hidden gems</p>
+          <h2 id="squad-title">The squad the scoresheet missed</h2>
+          <p class="lede">The model's best eleven: players far more involved in dangerous attacks than their position's average, with few goals or assists. Tap a player to see their card.</p>
+          <p class="sample-note" id="squad-note" hidden>Example players until the final notebook run.</p>
+        </header>
+        <div class="seg" role="group" aria-label="Competition group" id="f-gender">
+          <button type="button" aria-pressed="true" data-v="all">All</button>
+          <button type="button" aria-pressed="false" data-v="male">Men</button>
+          <button type="button" aria-pressed="false" data-v="female">Women</button>
+        </div>
+        <div class="squad-stage">
+          <div class="formation-wrap"><div class="formation" id="formation"></div></div>
+          <div class="card-slot" id="card-slot" aria-live="polite"></div>
+        </div>
+        <div class="bench" id="bench" aria-label="More hidden gems"></div>
+      </div>
+    </section>
     <!-- ============================================================ FINDINGS -->
     <section class="section desk" id="desk" aria-labelledby="desk-title">
       <div class="wrap">
@@ -228,27 +250,6 @@
       </div>
     </section>
 
-    <!-- ============================================================ HIDDEN GEMS: player cards -->
-    <section class="section squad" id="squad" aria-labelledby="squad-title">
-      <div class="wrap">
-        <header class="section-head">
-          <p class="tag">Hidden gems</p>
-          <h2 id="squad-title">The squad the scoresheet missed</h2>
-          <p class="lede">The model's best eleven: players far more involved in dangerous attacks than their position's average, with few goals or assists. Tap a player to see their card.</p>
-          <p class="sample-note" id="squad-note" hidden>Example players until the final notebook run.</p>
-        </header>
-        <div class="seg" role="group" aria-label="Competition group" id="f-gender">
-          <button type="button" aria-pressed="true" data-v="all">All</button>
-          <button type="button" aria-pressed="false" data-v="male">Men</button>
-          <button type="button" aria-pressed="false" data-v="female">Women</button>
-        </div>
-        <div class="squad-stage">
-          <div class="formation-wrap"><div class="formation" id="formation"></div></div>
-          <div class="card-slot" id="card-slot" aria-live="polite"></div>
-        </div>
-        <div class="bench" id="bench" aria-label="More hidden gems"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">

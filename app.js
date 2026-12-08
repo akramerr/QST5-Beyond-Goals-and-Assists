@@ -39,7 +39,7 @@
       if (en.isIntersecting) navLinks.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + en.target.id)));
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
-  ["chance", "desk", "model", "squad"].forEach((id) => spy.observe($(id)));
+  ["chance", "squad", "desk", "model"].forEach((id) => spy.observe($(id)));
 
   function svgEl(tag, attrs, parent) {
     const el = document.createElementNS(SVGNS, tag);
@@ -62,14 +62,21 @@
   svgEl("circle", { cx: 60, cy: 40, r: 9.15 }, L);
   svgEl("rect", { x: 102.5, y: 18, width: 17, height: 44 }, L);
   svgEl("rect", { x: 0.5, y: 18, width: 17, height: 44 }, L);
-  // passing path through the four players into the goal
+  // the attack: one curved segment per pass, the last one is the shot into the goal
   const pts = PLAYERS.map((p) => [p.x, p.y]).concat([[119.5, 41]]);
-  let d = `M${pts[0][0]},${pts[0][1]}`;
+  const segD = [];
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
-    d += ` Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 - 5} ${b[0]},${b[1]}`;
+    segD.push(`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 - 5} ${b[0]},${b[1]}`);
   }
-  const path = svgEl("path", { class: "trail", d }, svg);
+  svgEl("path", { class: "trail", d: segD.join(" ") }, svg);              // faint route
+  const liveG = svgEl("g", { class: "live" }, svg);
+  const segs = segD.map((d, i) => {
+    const p = svgEl("path", { class: "pass-live" + (i === segD.length - 1 ? " shot" : ""), d }, liveG);
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+    return { p, len };
+  });
   const opp = svgEl("g", { class: "opp" }, svg);
   [[64, 36], [70, 60], [86, 52], [86, 33], [99, 52], [101, 33], [97, 63], [114, 40]].forEach(([x, y]) => svgEl("circle", { cx: x, cy: y, r: 1.6 }, opp));
   const plG = {};
@@ -82,20 +89,39 @@
     plG[p.id] = g;
   });
   const ball = svgEl("circle", { class: "ball", r: 0.9, cx: pts[0][0], cy: pts[0][1] }, svg);
-  // the ball runs along the path on a loop
-  if (!reduceMotion) {
-    const len = path.getTotalLength();
+  const net = svgEl("rect", { class: "net-flash", x: 117.5, y: 36, width: 2.5, height: 10, rx: 0.4 }, svg);
+  const setActive = (id) => Object.entries(plG).forEach(([k, g]) => g.classList.toggle("active", String(k) === String(id)));
+  if (reduceMotion) {
+    segs.forEach((s) => (s.p.style.strokeDashoffset = 0));
+  } else {
+    // timeline: hold on the ball-winner, then each pass travels and the line is drawn behind the ball
+    const TRAVEL = [950, 1000, 900, 600], HOLD = 450, END = 1500, FADE = 500;
+    const steps = [];
+    let t = 600;
+    segs.forEach((s, i) => { steps.push({ i, start: t, dur: TRAVEL[i] }); t += TRAVEL[i] + (i < segs.length - 1 ? HOLD : 0); });
+    const CYCLE = t + END + FADE;
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
     let t0 = null;
-    const DUR = 5200, PAUSE = 1400;
     const tick = (ts) => {
       if (t0 === null) t0 = ts;
-      const e = (ts - t0) % (DUR + PAUSE);
-      const k = Math.min(1, e / DUR);
-      const pt = path.getPointAtLength(len * k);
-      ball.setAttribute("cx", pt.x); ball.setAttribute("cy", pt.y);
-      const near = PLAYERS.reduce((best, p) => (Math.hypot(p.x - pt.x, p.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y) ? p : best));
-      Object.values(plG).forEach((g) => g.classList.remove("active"));
-      if (Math.hypot(near.x - pt.x, near.y - pt.y) < 4) plG[near.id].classList.add("active");
+      const e = (ts - t0) % CYCLE;
+      let bx = pts[0][0], by = pts[0][1], holder = PLAYERS[0].id;
+      steps.forEach(({ i, start, dur }) => {
+        const k = Math.max(0, Math.min(1, (e - start) / dur));
+        const s = segs[i], q = ease(k);
+        s.p.style.strokeDashoffset = s.len * (1 - q);
+        if (e >= start) {
+          const pt = s.p.getPointAtLength(s.len * q);
+          bx = pt.x; by = pt.y;
+          holder = k >= 1 ? (PLAYERS[i + 1] ? PLAYERS[i + 1].id : null) : null;
+        }
+      });
+      ball.setAttribute("cx", bx); ball.setAttribute("cy", by);
+      setActive(holder);
+      const scored = e >= t, fading = e >= t + END;
+      net.classList.toggle("on", scored && !fading);
+      liveG.style.opacity = fading ? 0 : 1;
+      ball.style.opacity = fading ? 0 : 1;
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

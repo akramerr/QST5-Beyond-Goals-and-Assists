@@ -172,7 +172,14 @@ h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.005em; }
 .chance-pitch { width: 100%; border-radius: 8px; overflow: hidden; background: var(--turf); background-size: var(--turf-size); box-shadow: 0 24px 50px rgba(0, 0, 0, .45); }
 .chance-svg { width: 100%; height: auto; }
 .chance-svg .lines { fill: none; stroke: rgba(242, 246, 239, .45); stroke-width: .3; }
-.chance-svg .trail { fill: none; stroke: rgba(242, 246, 239, .8); stroke-width: .4; stroke-dasharray: 1.2 1; }
+.chance-svg .trail { fill: none; stroke: rgba(242, 246, 239, .35); stroke-width: .3; stroke-dasharray: .8 1; }
+.chance-svg .live { transition: opacity .5s ease; }
+.chance-svg .pass-live { fill: none; stroke: #f2f6ef; stroke-width: .5; stroke-linecap: round; }
+.chance-svg .pass-live.shot { stroke: var(--gold); stroke-width: .65; }
+.chance-svg .ball { transition: opacity .5s ease; }
+.chance-svg .net-flash { fill: var(--gold); opacity: 0; transition: opacity .25s ease; }
+.chance-svg .net-flash.on { opacity: .85; animation: netpulse .9s ease-out 1; }
+@keyframes netpulse { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: .5; } }
 .chance-svg .opp circle { fill: #10241a; stroke: rgba(242, 246, 239, .5); stroke-width: .25; }
 .chance-svg .pl circle.body { stroke: #10241a; stroke-width: .4; }
 .chance-svg .pl text { font: 700 2.1px var(--body); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
