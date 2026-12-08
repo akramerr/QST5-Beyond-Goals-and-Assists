@@ -280,7 +280,7 @@
     $("f-start").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     renderHeat();
   });
-  fetch("data/pitch.json").then((r) => r.json()).then((rows) => {
+  fetch("pitch.json").then((r) => r.json()).then((rows) => {
     pitchRows = rows;
     $("pitch-note").hidden = !rows.every((r) => r.example);
     renderHeat();
@@ -409,7 +409,7 @@
     $("f-gender").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     renderSquad();
   });
-  fetch("data/players.json").then((r) => r.json()).then((rows) => {
+  fetch("players.json").then((r) => r.json()).then((rows) => {
     allPlayers = prepPlayers(rows);
     $("squad-note").hidden = !rows.every((r) => r.example);
     renderSquad();
