@@ -42,15 +42,7 @@ We used event data from 3,926 matches to follow **whole possessions** instead of
 
 **Moderate pressure is survivable, heavy pressure is not.** Possessions with 20–40% of actions under pressure have the *highest* shot rate (13.9%). Above 80% it collapses to 2.1%. Players who stay composed under some pressure keep attacks alive.
 
-**Patience buys more shots, not better ones.** 22.1% of possessions with 16+ passes end in a shot (11.0% for 0–2 passes), but the shortest possessions produce the best shots on average (0.112 xG per shot).
-
-**Midfielders and forwards mark dangerous possessions.** Midfielders take part in 87.1% of shot possessions against 75.6% of the rest, and forwards in 82.4% against 69.4%. Defenders show no such rise.
-
-**The scoreline matters less than you'd think.** Trailing teams don't shoot more often (11.7%, the same as when level). Leading teams create the best chances (0.0173 xG per possession, roughly 40% more).
-
 **Men's and women's football create chances at the same rate:** 12.01% vs. 11.99% of possessions end in a shot. This was one of our favorite results, and it let us model both together.
-
-**Having the ball more only helps so much.** Possessions and shots per match correlate at 0.31 for men's teams and 0.48 for women's teams.
 
 ### Part 2: The model (machine learning, Q9–Q15)
 
@@ -68,8 +60,6 @@ We built **one row per possession** with 30 features describing everything that 
 - **Leakage check:** the strongest feature is how far up the pitch the possession got (`max_x`). We worried it might be "the answer" in disguise, so we refit without it. AUC only drops from 0.921 to 0.912.
 - **Confident misses are rare:** 13 of 17,180 test shot possessions (0.08%), mostly long-range, low-xG situations.
 - **It transfers across genders:** trained on women's matches, it scores 0.911 on men's matches; trained on men's, it scores 0.929 on women's.
-
-**The exploratory patterns hold up.** With everything else held constant, carries and progress up the pitch each multiply the odds of a shot by about 4.3 per standard deviation, pass completion by 2.5, and heavier pressure lowers them (0.74). Once progress is held fixed, more passes and longer duration actually *lower* the odds. It's progress that makes long possessions dangerous, not pass count.
 
 ### The payoff: players the scoresheet misses (Q15)
 
@@ -94,7 +84,6 @@ These are players with real minutes, involved in far more dangerous possessions 
 | **Scouts** | Add model credit per 90, compared with the position median, to player reports next to goals and assists. Use it to build a shortlist for video, not as a final verdict. |
 | **Recruitment** | Look for high-credit defenders and midfielders with few goals or assists. A market that pays for scoring is likely to undervalue them. The same tool works for men's and women's football. |
 | **Coaches** | Treat corners, free kicks and counters as separate high-value routines, train ball retention under moderate pressure, and reward progress up the pitch over pass counts. |
-| **Analysts** | Compare in context. Leading (usually stronger) teams create the best chances, so team and opponent quality belong in any comparison. |
 
 ---
 
@@ -112,13 +101,10 @@ These are players with real minutes, involved in far more dangerous possessions 
 
 ## The big data side
 
-This wasn't a laptop project. A few of the challenges, and how we handled them:
+This wasn't a laptop project:
 
 - **Nested, multi-line JSON with no match ID in the event files.** We read with `multiLine`, flattened with `selectExpr`, and pulled the match ID from each file name with `input_file_name()` and `regexp_extract`.
-- **13.8 million raw events.** We developed on a 128-match `TEST_MODE` sample, then saved flat Parquet so the JSON is parsed only once.
-- **Memory.** Our first single-node cluster ran out of memory, so we moved to a multi-node Dataproc cluster and persisted reused tables.
-- **Training time.** GBT cross-validation launched thousands of Spark jobs, so we trimmed the grid and reused the winning settings.
-- **Leakage and imbalance.** Features use only events before the first shot. Only 11% of possessions end in a shot, so we weighted shot possessions, corrected probabilities afterwards, and split every fold **by match**, never by possession.
+- **Memory and scale.** Our first single-node cluster ran out of memory, so we moved to a multi-node Dataproc cluster, saved flat Parquet so the JSON is parsed only once, and persisted reused tables.
 - **Real-world chaos.** A full run takes about five hours. We survived kernel restarts and a billing shutdown because every cleaned table lived in Cloud Storage.
 
 ---
